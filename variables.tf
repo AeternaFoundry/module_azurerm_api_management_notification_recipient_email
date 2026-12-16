@@ -25,10 +25,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_notification_recipient_emails : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.api_management_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_notification_recipient_emails : (
         contains(["AccountClosedPublisher", "BCC", "NewApplicationNotificationMessage", "NewIssuePublisherNotificationMessage", "PurchasePublisherNotificationMessage", "QuotaLimitApproachingPublisherNotificationMessage", "RequestPublisherNotificationMessage"], v.notification_type)
       )
     ])
-    error_message = "must be one of: AccountClosedPublisher, BCC, NewApplicationNotificationMessage, NewIssuePublisherNotificationMessage, PurchasePublisherNotificationMessage, QuotaLimitApproachingPublisherNotificationMessage, RequestPublisherNotificationMessage"
+    error_message = "must be one of: \"AccountClosedPublisher\", \"BCC\", \"NewApplicationNotificationMessage\", \"NewIssuePublisherNotificationMessage\", \"PurchasePublisherNotificationMessage\", \"QuotaLimitApproachingPublisherNotificationMessage\", \"RequestPublisherNotificationMessage\""
   }
   validation {
     condition = alltrue([
@@ -38,6 +46,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
